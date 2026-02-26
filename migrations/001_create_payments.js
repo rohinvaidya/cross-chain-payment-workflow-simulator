@@ -1,25 +1,25 @@
-exports.up = (pgm) => {
-  pgm.createType('payment_status', ['INITIATED', 'CONFIRMED', 'SETTLED', 'FAILED']);
+'use strict';
 
-  pgm.createTable('payments', {
-    id: { type: 'uuid', primaryKey: true },
-    status: { type: 'payment_status', notNull: true, default: 'INITIATED' },
-    amount_wei: { type: 'numeric(78,0)', notNull: true },
-    sender_address: { type: 'varchar(42)', notNull: true },
-    recipient_address: { type: 'varchar(42)', notNull: true },
-    source_tx_hash: { type: 'varchar(66)' },
-    destination_tx_hash: { type: 'varchar(66)' },
-    source_chain_id: { type: 'integer', notNull: true },
-    destination_chain_id: { type: 'integer', notNull: true },
-    created_at: { type: 'timestamptz', notNull: true, default: pgm.func('NOW()') },
-    updated_at: { type: 'timestamptz', notNull: true, default: pgm.func('NOW()') },
-  });
-
-  pgm.createIndex('payments', 'status');
-  pgm.createIndex('payments', 'sender_address');
+exports.up = async (conn) => {
+  await conn.execute(`
+    CREATE TABLE payments (
+      id                   CHAR(36)                                              NOT NULL PRIMARY KEY,
+      status               ENUM('INITIATED','CONFIRMED','SETTLED','FAILED')      NOT NULL DEFAULT 'INITIATED',
+      amount_wei           DECIMAL(65,0)                                         NOT NULL,
+      sender_address       VARCHAR(42)                                           NOT NULL,
+      recipient_address    VARCHAR(42)                                           NOT NULL,
+      source_tx_hash       VARCHAR(66),
+      destination_tx_hash  VARCHAR(66),
+      source_chain_id      INT                                                   NOT NULL,
+      destination_chain_id INT                                                   NOT NULL,
+      created_at           DATETIME(3)                                           NOT NULL DEFAULT NOW(3),
+      updated_at           DATETIME(3)                                           NOT NULL DEFAULT NOW(3) ON UPDATE NOW(3)
+    )
+  `);
+  await conn.execute('CREATE INDEX idx_payments_status ON payments (status)');
+  await conn.execute('CREATE INDEX idx_payments_sender ON payments (sender_address)');
 };
 
-exports.down = (pgm) => {
-  pgm.dropTable('payments');
-  pgm.dropType('payment_status');
+exports.down = async (conn) => {
+  await conn.execute('DROP TABLE IF EXISTS payments');
 };

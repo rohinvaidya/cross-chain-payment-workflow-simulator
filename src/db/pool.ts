@@ -1,12 +1,10 @@
-import { Pool } from 'pg';
+import mysql from 'mysql2/promise';
 import { config } from '../config';
 
-export const pool = new Pool({
-  connectionString: config.databaseUrl,
-});
+export const pool = mysql.createPool(config.databaseUrl);
 
 export async function connectDb(): Promise<void> {
-  const client = await pool.connect();
-  console.log('[DB] Connected to PostgreSQL');
-  client.release();
+  const conn = await pool.getConnection();
+  console.log('[DB] Connected to MySQL');
+  conn.release();
 }
