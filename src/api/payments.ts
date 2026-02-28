@@ -2,6 +2,7 @@ import { Router, Request, Response } from 'express';
 import { z } from 'zod';
 import { createPayment, updatePaymentStatus, getPaymentById } from '../db/payments';
 import { submitSourceTransaction } from '../chain/provider';
+import { recordPaymentOnChain } from '../chain/contract';
 import { simulateSettlement } from '../settlement/simulate';
 import { PaymentStatus } from '../types/payment';
 
@@ -22,10 +23,15 @@ paymentsRouter.post('/', async (req: Request, res: Response) => {
 
   const payment = await createPayment(parsed.data);
 
-  // Kick off async pipeline — respond immediately with INITIATED state
+  // Respond immediately with INITIATED — pipeline runs async
   res.status(202).json(payment);
 
-  void runPaymentPipeline(payment.id, parsed.data.recipientAddress, parsed.data.amountWei);
+  void runPaymentPipeline(
+    payment.id,
+    parsed.data.senderAddress,
+    parsed.data.recipientAddress,
+    parsed.data.amountWei,
+  );
 });
 
 // GET /payments/:id — check status
@@ -37,21 +43,37 @@ paymentsRouter.get('/:id', async (req: Request, res: Response) => {
 
 async function runPaymentPipeline(
   paymentId: string,
+  senderAddress: string,
   recipientAddress: string,
   amountWei: string,
 ): Promise<void> {
   try {
-    // Step 1: Submit on source chain (Sepolia)
+    // Step 1: Submit ETH transfer on Sepolia
     const sourceTxHash = await submitSourceTransaction(recipientAddress, amountWei);
 
-    // Step 2: Mark CONFIRMED
-    await updatePaymentStatus(paymentId, PaymentStatus.CONFIRMED, sourceTxHash, 'source_tx_hash');
+    // Step 2: Record payment on PaymentRecorder contract (emits PaymentReceived)
+    const contractTxHash = await recordPaymentOnChain(paymentId, senderAddress, amountWei);
 
-    // Step 3: Simulate cross-chain settlement (Base Sepolia)
+    // Step 3: Mark CONFIRMED (both transfer + contract record confirmed)
+    await updatePaymentStatus(
+      paymentId,
+      PaymentStatus.CONFIRMED,
+      sourceTxHash,
+      contractTxHash,
+      'source_tx_hash',
+    );
+
+    // Step 4: Simulate cross-chain settlement on Base Sepolia
     const destTxHash = await simulateSettlement(recipientAddress, amountWei);
 
-    // Step 4: Mark SETTLED
-    await updatePaymentStatus(paymentId, PaymentStatus.SETTLED, destTxHash, 'destination_tx_hash');
+    // Step 5: Mark SETTLED
+    await updatePaymentStatus(
+      paymentId,
+      PaymentStatus.SETTLED,
+      destTxHash,
+      undefined,
+      'destination_tx_hash',
+    );
   } catch (err) {
     console.error(`[Pipeline] Payment ${paymentId} failed:`, err);
     await updatePaymentStatus(paymentId, PaymentStatus.FAILED);

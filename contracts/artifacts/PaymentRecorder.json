@@ -1,0 +1,151 @@
+{
+  "contractName": "PaymentRecorder",
+  "abi": [
+    {
+      "inputs": [],
+      "stateMutability": "nonpayable",
+      "type": "constructor"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "paymentId",
+          "type": "bytes32"
+        }
+      ],
+      "name": "AlreadyRecorded",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "ZeroAddress",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "ZeroAmount",
+      "type": "error"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "bytes32",
+          "name": "paymentId",
+          "type": "bytes32"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "sender",
+          "type": "address"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint256",
+          "name": "amount",
+          "type": "uint256"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint256",
+          "name": "timestamp",
+          "type": "uint256"
+        }
+      ],
+      "name": "PaymentReceived",
+      "type": "event"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "paymentId",
+          "type": "bytes32"
+        }
+      ],
+      "name": "isRecorded",
+      "outputs": [
+        {
+          "internalType": "bool",
+          "name": "",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "owner",
+      "outputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "paymentId",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "address",
+          "name": "sender",
+          "type": "address"
+        },
+        {
+          "internalType": "uint256",
+          "name": "amount",
+          "type": "uint256"
+        }
+      ],
+      "name": "recordPayment",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        }
+      ],
+      "name": "recorded",
+      "outputs": [
+        {
+          "internalType": "bool",
+          "name": "",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    }
+  ],
+  "compiler": {
+    "version": "0.8.24",
+    "settings": {
+      "optimizer": {
+        "enabled": true,
+        "runs": 200
+      }
+    }
+  },
+  "networks": {
+    "11155111": {
+      "note": "Populate contractAddress after running: npm run deploy"
+    }
+  },
+  "bytecode": "0x60a0604052348015600e575f5ffd5b503360805260805161027161002a5f395f609f01526102715ff3fe608060405234801561000f575f5ffd5b506004361061004a575f3560e01c806312dcb7a01461004e578063846fa34d146100855780638da5cb5b1461009a578063d6399790146100d9575b5f5ffd5b61007061005c3660046101e4565b5f9081526020819052604090205460ff1690565b60405190151581526020015b60405180910390f35b6100986100933660046101fb565b6100fb565b005b6100c17f000000000000000000000000000000000000000000000000000000000000000081565b6040516001600160a01b03909116815260200161007c565b6100706100e73660046101e4565b5f6020819052908152604090205460ff1681565b805f0361011b57604051631f2a200560e01b815260040160405180910390fd5b6001600160a01b0382166101425760405163d92e233d60e01b815260040160405180910390fd5b5f8381526020819052604090205460ff161561017757604051622d326160e51b81526004810184905260240160405180910390fd5b5f8381526020819052604090819020805460ff19166001179055516001600160a01b0383169084907fb84982556d7cb15bbbde57cf4d92e7e35098afd173f6b52783916ffd21f49fab906101d79085904290918252602082015260400190565b60405180910390a3505050565b5f602082840312156101f4575f5ffd5b5035919050565b5f5f5f6060848603121561020d575f5ffd5b8335925060208401356001600160a01b038116811461022a575f5ffd5b92959294505050604091909101359056fea2646970667358221220d45addecc031da9d5bd3d924c0b4e41ad9ad81b2b8769fbb34bc6bdebb2d9b2364736f6c63430008220033"
+}

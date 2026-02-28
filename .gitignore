@@ -27,3 +27,7 @@ Thumbs.db
 
 # TypeScript
 *.tsbuildinfo
+
+# Solidity compiler output (raw .abi/.bin) — keep only the merged JSON artifact
+contracts/artifacts/*.abi
+contracts/artifacts/*.bin

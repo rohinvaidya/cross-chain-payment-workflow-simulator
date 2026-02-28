@@ -13,6 +13,7 @@ export interface Payment {
   senderAddress: string;
   recipientAddress: string;
   sourceTxHash?: string;
+  contractTxHash?: string; // Day 2: PaymentRecorder.recordPayment() tx
   destinationTxHash?: string;
   sourceChainId: number;
   destinationChainId: number;

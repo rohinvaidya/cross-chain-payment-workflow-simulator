@@ -1,0 +1,16 @@
+{
+  "language": "Solidity",
+  "sources": {
+    "PaymentRecorder.sol": {
+      "urls": ["./contracts/PaymentRecorder.sol"]
+    }
+  },
+  "settings": {
+    "optimizer": { "enabled": true, "runs": 200 },
+    "outputSelection": {
+      "*": {
+        "*": ["abi", "evm.bytecode", "evm.deployedBytecode", "metadata"]
+      }
+    }
+  }
+}

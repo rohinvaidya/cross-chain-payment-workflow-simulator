@@ -28,14 +28,27 @@ export async function getPaymentById(id: string): Promise<Payment | null> {
   return (rows[0] as Payment) ?? null;
 }
 
+/**
+ * @param id             Payment UUID
+ * @param status         New status
+ * @param txHash         Primary tx hash to set (source or destination)
+ * @param contractTxHash Optional contract record tx hash (Day 2)
+ * @param field          Which tx hash column to update
+ */
 export async function updatePaymentStatus(
   id: string,
   status: PaymentStatus,
   txHash?: string,
+  contractTxHash?: string,
   field: 'source_tx_hash' | 'destination_tx_hash' = 'source_tx_hash',
 ): Promise<void> {
   await pool.execute(
-    `UPDATE payments SET status = ?, ${field} = COALESCE(?, ${field}), updated_at = NOW() WHERE id = ?`,
-    [status, txHash ?? null, id],
+    `UPDATE payments
+     SET status = ?,
+         ${field} = COALESCE(?, ${field}),
+         contract_tx_hash = COALESCE(?, contract_tx_hash),
+         updated_at = NOW()
+     WHERE id = ?`,
+    [status, txHash ?? null, contractTxHash ?? null, id],
   );
 }
